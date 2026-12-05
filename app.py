@@ -163,6 +163,32 @@ Keep it short, practical and friendly."""
     response = client.models.generate_content(model=MODEL, contents=prompt)
     return response.text
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_action_plan(resume, jd, missing_skills):
+    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+    prompt = f"""You are a practical career mentor for an engineering student applying for an internship.
+
+RESUME:
+{resume}
+
+JOB DESCRIPTION:
+{jd}
+
+SKILLS THE JOB WANTS THAT THE RESUME LACKS: {missing_skills}
+
+Rules:
+- Use ONLY facts that appear in the resume. Never invent skills, projects or numbers.
+- Do not give links or invent course names. Name topics only.
+- Assume the student has about 1-2 hours per day.
+
+Write the plan with these sections:
+1. **7-Day Plan**: one short line per day (Day 1 to Day 7), in a sensible learning order.
+2. **Mini-Project**: one small project (2-3 days) that covers the most important missing skills. State the exact deliverable.
+3. **What to Learn, in Order**: 4-6 topics, most important first.
+4. **Resume Line**: a template bullet the student can add ONLY AFTER actually completing the mini-project.
+Keep it short, concrete and encouraging."""
+    response = client.models.generate_content(model=MODEL, contents=prompt)
+    return response.text
 
 def load_demo():
     st.session_state["jd_input"] = DEMO_JD
@@ -195,6 +221,7 @@ if st.button("🔍 Analyze", type="primary"):
         if len(resume_text.strip()) < 50:
             st.error("Couldn't read text from this PDF. It may be a scanned image.")
             st.session_state.pop("result", None)
+            st.session_state.pop("plan", None)
         else:
             text_score = match_score(resume_text, jd)
             resume_skills, jd_skills = find_skills(resume_text), find_skills(jd)
@@ -268,3 +295,21 @@ if res:
         if st.session_state.get("ai"):
             with st.container(border=True):
                 st.markdown(st.session_state["ai"])
+
+    st.divider()
+    st.subheader("🗺️ Action Plan")
+    if not has_key():
+        st.info("Action plan is turned off (no API key configured).")
+    else:
+        if st.button("🧭 Get My 7-Day Action Plan"):
+            with st.spinner("Building your plan..."):
+                try:
+                    st.session_state["plan"] = get_action_plan(
+                        res["resume_text"], res["jd"], ", ".join(sorted(missing)) or "none"
+                    )
+                except Exception as e:
+                    st.session_state["plan"] = None
+                    st.error(f"AI request failed: {e}")
+        if st.session_state.get("plan"):
+            with st.container(border=True):
+                st.markdown(st.session_state["plan"])
