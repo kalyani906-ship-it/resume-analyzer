@@ -94,7 +94,29 @@ def missing_keywords(resume, jd, top_n=15):
 def chips(items, kind):
     return "".join(f'<span class="chip {kind}">{s}</span>' for s in sorted(items)) or "none"
 
+ACTION_VERBS = ["built", "developed", "designed", "implemented", "created",
+                "analysed", "analyzed", "led", "optimized", "deployed",
+                "engineered", "automated", "managed", "improved", "solved"]
 
+
+def health_check(text):
+    t = text.lower()
+    compact = re.sub(r"[\s-]", "", text)
+    words = len(text.split())
+    verbs = sum(1 for v in ACTION_VERBS if re.search(r"\b" + v + r"\b", t))
+    return [
+        ("Email address", bool(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text))),
+        ("Phone number", bool(re.search(r"(\+91)?[6-9]\d{9}", compact))),
+        ("LinkedIn link", "linkedin" in t),
+        ("GitHub link", "github" in t),
+        ("Education section", "education" in t),
+        ("Skills section", "skills" in t),
+        ("Projects section", "project" in t),
+        ("Experience or internship section", "experience" in t or "internship" in t),
+        ("Uses numbers (like 150+ or 30%)", bool(re.search(r"\d+\s*[+%]", text))),
+        ("Uses action verbs (2 or more)", verbs >= 2),
+        ("Length is reasonable (150 to 800 words)", 150 <= words <= 800),
+    ]
 def gauge(score):
     pct = max(0, min(score, 100))
     color = "#16A34A" if pct >= 60 else "#F59E0B" if pct >= 35 else "#EF4444"
@@ -206,7 +228,8 @@ if res:
         else:
             st.warning("Low match. Tailor your resume to this job.")
 
-    tab1, tab2, tab3 = st.tabs(["Skills", "Keywords", "Tips"])
+    st.markdown("<div style='height:24px'></div>", unsafe_allow_html=True)
+    tab1, tab2, tab3, tab4 = st.tabs(["Skills", "Keywords", "Tips", "Resume Health"])
     with tab1:
         st.markdown("**✅ Matched**")
         st.markdown(chips(matched, "ok"), unsafe_allow_html=True)
@@ -221,6 +244,13 @@ if res:
                 st.write(f"💡 Add a small project or course mention using **{s}**.")
         else:
             st.write("Great, your resume covers the skills this job asks for.")
+    with tab4:
+        checks = health_check(res["resume_text"])
+        passed = sum(1 for _, ok in checks if ok)
+        st.write(f"**{passed} of {len(checks)} checks passed**")
+        for name, ok in checks:
+            st.write(("✅ " if ok else "❌ ") + name)
+        st.caption("These are simple rule-based checks, not a guarantee of how an ATS will score you.")
 
     st.divider()
     st.subheader("🤖 AI Feedback")
