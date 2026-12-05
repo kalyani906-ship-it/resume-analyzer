@@ -6,7 +6,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from google import genai
 
-MODEL = "gemini-3.5-flash"
+MODEL = "gemini-3.5-flash"  # jo naam tere liye chal raha hai wahi rakh
 
 st.set_page_config(page_title="AI Resume Analyzer", page_icon="📄", layout="wide")
 
@@ -29,6 +29,36 @@ SKILLS = ["python", "java", "c++", "javascript", "typescript", "react", "node",
           "docker", "aws", "linux", "machine learning", "deep learning", "pandas",
           "numpy", "flask", "django", "streamlit", "tensorflow", "excel",
           "power bi", "tableau", "rest api", "data structures", "algorithms"]
+
+DEMO_RESUME = """Priya Sharma
+Nagpur, Maharashtra | priya.sharma@example.com | github.com/priyasharma
+EDUCATION
+B.Tech in Computer Science, 3rd Year - CGPA 8.2
+SKILLS
+Python, Java, C++, SQL, HTML, CSS, JavaScript, Git, GitHub, Pandas, NumPy, Data Structures, Algorithms
+PROJECTS
+Student Management System - Built a Java application with MySQL to store and manage student records with CRUD operations.
+Sales Data Analysis - Cleaned and analysed a sales dataset using Python, Pandas and NumPy, and created charts to find monthly trends.
+EXPERIENCE
+Solved 150+ problems on LeetCode and practised data structures and algorithms regularly. Member of the college coding club."""
+
+DEMO_JD = """Data Analyst Intern
+
+We are looking for a curious intern to join our analytics team.
+
+Responsibilities:
+- Clean and analyse datasets using Python, Pandas and NumPy
+- Write SQL queries to pull data from our databases
+- Build dashboards using Power BI or Tableau
+- Prepare reports in Excel for the business team
+- Support the team in building simple machine learning models
+- Use Git for version control
+
+Requirements:
+- Good knowledge of Python and SQL
+- Familiarity with Pandas and NumPy
+- Basic understanding of statistics
+- Eagerness to learn and good communication skills"""
 
 
 @st.cache_data(show_spinner=False)
@@ -65,6 +95,28 @@ def chips(items, kind):
     return "".join(f'<span class="chip {kind}">{s}</span>' for s in sorted(items)) or "none"
 
 
+def gauge(score):
+    pct = max(0, min(score, 100))
+    color = "#16A34A" if pct >= 60 else "#F59E0B" if pct >= 35 else "#EF4444"
+    deg = pct * 3.6
+    return (
+        '<div style="display:flex;justify-content:center;">'
+        f'<div style="width:170px;height:170px;border-radius:50%;'
+        f'background:conic-gradient({color} 0deg {deg}deg,#E5E7EB {deg}deg 360deg);'
+        'display:flex;align-items:center;justify-content:center;">'
+        '<div style="width:130px;height:130px;border-radius:50%;background:white;'
+        'display:flex;align-items:center;justify-content:center;'
+        f'font-size:2rem;font-weight:700;color:#1F2937;">{pct}%</div></div></div>'
+    )
+
+
+def has_key():
+    try:
+        return bool(st.secrets["GEMINI_API_KEY"])
+    except Exception:
+        return False
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_ai_feedback(resume, jd):
     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
@@ -90,6 +142,11 @@ Keep it short, practical and friendly."""
     return response.text
 
 
+def load_demo():
+    st.session_state["jd_input"] = DEMO_JD
+    st.session_state["use_demo"] = True
+
+
 # ---------- UI ----------
 st.markdown(
     '<div class="hero"><h1>📄 AI Resume Analyzer</h1>'
@@ -100,14 +157,19 @@ st.markdown(
 left, right = st.columns(2)
 with left:
     pdf = st.file_uploader("1. Upload your resume (PDF)", type="pdf")
+    st.button("🎯 Try demo (sample resume + job)", on_click=load_demo)
+    if st.session_state.get("use_demo") and not pdf:
+        st.info("Demo mode: using a sample resume. Upload your own PDF to analyze yours.")
 with right:
-    jd = st.text_area("2. Paste the job description", height=180)
+    jd = st.text_area("2. Paste the job description", height=200, key="jd_input")
 
 if st.button("🔍 Analyze", type="primary"):
-    if not pdf or not jd.strip():
-        st.warning("Please upload a resume and paste a job description.")
+    if not jd.strip():
+        st.warning("Please paste a job description.")
+    elif not pdf and not st.session_state.get("use_demo"):
+        st.warning("Please upload a resume PDF, or click 'Try demo'.")
     else:
-        resume_text = extract_text(pdf.getvalue())
+        resume_text = extract_text(pdf.getvalue()) if pdf else DEMO_RESUME
         if len(resume_text.strip()) < 50:
             st.error("Couldn't read text from this PDF. It may be a scanned image.")
             st.session_state.pop("result", None)
@@ -130,18 +192,19 @@ if res:
     score, matched, missing = res["score"], res["matched"], res["missing"]
 
     st.divider()
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Match Score", f"{score}%")
-    c2.metric("Skills Matched", len(matched))
-    c3.metric("Skills Missing", len(missing))
-    st.progress(min(int(score), 100))
-
-    if score >= 60:
-        st.success("Strong match! Apply with confidence.")
-    elif score >= 35:
-        st.info("Decent match. Add the missing skills to improve it.")
-    else:
-        st.warning("Low match. Tailor your resume to this job.")
+    g1, g2 = st.columns([1, 2])
+    with g1:
+        st.markdown(gauge(score), unsafe_allow_html=True)
+    with g2:
+        m1, m2 = st.columns(2)
+        m1.metric("Skills Matched", len(matched))
+        m2.metric("Skills Missing", len(missing))
+        if score >= 60:
+            st.success("Strong match! Apply with confidence.")
+        elif score >= 35:
+            st.info("Decent match. Add the missing skills to improve it.")
+        else:
+            st.warning("Low match. Tailor your resume to this job.")
 
     tab1, tab2, tab3 = st.tabs(["Skills", "Keywords", "Tips"])
     with tab1:
@@ -161,13 +224,17 @@ if res:
 
     st.divider()
     st.subheader("🤖 AI Feedback")
-    st.caption("Your resume text is sent to Google's Gemini API. Use a sample resume if it has personal details.")
-    if st.button("✨ Get AI Feedback"):
-        with st.spinner("Thinking..."):
-            try:
-                st.session_state["ai"] = get_ai_feedback(res["resume_text"], res["jd"])
-            except Exception as e:
-                st.session_state["ai"] = None
-                st.error(f"AI request failed: {e}")
-    if st.session_state.get("ai"):
-        st.markdown(st.session_state["ai"])
+    if not has_key():
+        st.info("AI feedback is turned off (no API key configured).")
+    else:
+        st.caption("Your resume text is sent to Google's Gemini API. Use a sample resume if it has personal details.")
+        if st.button("✨ Get AI Feedback"):
+            with st.spinner("Thinking..."):
+                try:
+                    st.session_state["ai"] = get_ai_feedback(res["resume_text"], res["jd"])
+                except Exception as e:
+                    st.session_state["ai"] = None
+                    st.error(f"AI request failed: {e}")
+        if st.session_state.get("ai"):
+            with st.container(border=True):
+                st.markdown(st.session_state["ai"])
