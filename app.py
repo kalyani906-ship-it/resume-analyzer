@@ -227,12 +227,14 @@ if st.button("🔍 Analyze", type="primary"):
             resume_skills, jd_skills = find_skills(resume_text), find_skills(jd)
             matched, missing = resume_skills & jd_skills, jd_skills - resume_skills
             score = text_score
+            skill_score = None
             if jd_skills:
                 skill_score = len(matched) / len(jd_skills) * 100
                 score = round(0.7 * skill_score + 0.3 * text_score, 1)
             st.session_state["result"] = {
                 "resume_text": resume_text, "jd": jd, "score": score,
                 "matched": matched, "missing": missing,
+                "text_score": text_score, "skill_score": skill_score,
             }
             st.session_state.pop("ai", None)
 
@@ -254,6 +256,10 @@ if res:
             st.info("Decent match. Add the missing skills to improve it.")
         else:
             st.warning("Low match. Tailor your resume to this job.")
+        if res.get("skill_score") is not None:
+            st.caption(f"Score = 70% skills match ({round(res['skill_score'], 1)}%) + 30% text similarity ({res.get('text_score')}%)")
+        else:
+            st.caption(f"No known skills found in this job description, so the score is text similarity only ({res.get('text_score')}%).")
 
     st.markdown("<div style='height:24px'></div>", unsafe_allow_html=True)
     tab1, tab2, tab3, tab4 = st.tabs(["Skills", "Keywords", "Tips", "Resume Health"])
