@@ -275,8 +275,10 @@ if res:
         if missing:
             for s in sorted(missing):
                 st.write(f"💡 Add a small project or course mention using **{s}**.")
-        else:
+        elif matched:
             st.write("Great, your resume covers the skills this job asks for.")
+        else:
+            st.write("No skills from our list were found in this job description, so there are no skill tips. Try the AI feedback below.")
     with tab4:
         checks = health_check(res["resume_text"])
         passed = sum(1 for _, ok in checks if ok)
