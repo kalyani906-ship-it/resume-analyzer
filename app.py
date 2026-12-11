@@ -237,6 +237,7 @@ if st.button("🔍 Analyze", type="primary"):
                 "text_score": text_score, "skill_score": skill_score,
             }
             st.session_state.pop("ai", None)
+            st.session_state.pop("plan", None)
 
 res = st.session_state.get("result")
 if res:
