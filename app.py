@@ -21,6 +21,12 @@ st.markdown("""
        border-radius: 999px; font-size: 0.85rem;}
 .ok {background: #DCFCE7; color: #166534;}
 .bad {background: #FEE2E2; color: #991B1B;}
+.stButton > button {border-radius: 10px; font-weight: 600;}
+div[data-testid="stMetric"] {background: #F5F3FF; border-radius: 12px; padding: 12px 16px;}
+.steps {display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap;}
+.step {flex: 1; min-width: 200px; background: #F5F3FF; border-radius: 14px; padding: 18px;}
+.step span {display: inline-block;  margin-right: 8px; background: #6C63FF; color: white; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; margin-bottom: 8px; font-weight: 700;}
+.step p {margin: 4px 0 0 0; color: #4B5563; font-size: 0.9rem;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -247,7 +253,14 @@ if st.button("🔍 Analyze", type="primary"):
             }
             st.session_state.pop("ai", None)
             st.session_state.pop("plan", None)
-
+if not st.session_state.get("result"):
+    st.markdown("""
+<div class="steps">
+<div class="step"><span>1</span><b>Upload</b><p>Add your resume PDF, or try the demo.</p></div>
+<div class="step"><span>2</span><b>Paste</b><p>Paste the internship job description.</p></div>
+<div class="step"><span>3</span><b>Improve</b><p>Get a match score, skill gaps and tips.</p></div>
+</div>
+""", unsafe_allow_html=True)
 res = st.session_state.get("result")
 if res:
     score, matched, missing = res["score"], res["matched"], res["missing"]
@@ -310,7 +323,7 @@ if res:
                     st.session_state["ai"] = get_ai_feedback(res["resume_text"], res["jd"])
                 except Exception as e:
                     st.session_state["ai"] = None
-                    st.error(f"AI request failed: {e}")
+                    st.error("AI is temporarily unavailable. Please try again in a moment.")
         if st.session_state.get("ai"):
             with st.container(border=True):
                 st.markdown(st.session_state["ai"])
@@ -328,7 +341,7 @@ if res:
                     )
                 except Exception as e:
                     st.session_state["plan"] = None
-                    st.error(f"AI request failed: {e}")
+                    st.error("AI is temporarily unavailable. Please try again in a moment.")
         if st.session_state.get("plan"):
             with st.container(border=True):
                 st.markdown(st.session_state["plan"])
