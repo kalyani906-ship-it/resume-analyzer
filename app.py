@@ -272,14 +272,15 @@ if res:
     with tab2:
         st.write("Important words in the JD that your resume lacks:")
         st.write(", ".join(missing_keywords(res["resume_text"], res["jd"])) or "Nothing major missing!")
-    with tab3:
-        if missing:
-            for s in sorted(missing):
-                st.write(f"💡 Add a small project or course mention using **{s}**.")
-        elif matched:
-            st.write("Great, your resume covers the skills this job asks for.")
-        else:
-            st.write("No skills from our list were found in this job description, so there are no skill tips. Try the AI feedback below.")
+        with tab3:
+            if missing:
+                for s in sorted(missing):
+                    st.write(f"💡 Add a small project or course mention using **{s}**.")
+            elif matched:
+                st.write("Great, your resume covers the skills this job asks for.")
+            else:
+                st.write("No skills from our list were found in this job description, so there are no skill tips here. Try the AI feedback below.")
+        
     with tab4:
         checks = health_check(res["resume_text"])
         passed = sum(1 for _, ok in checks if ok)
