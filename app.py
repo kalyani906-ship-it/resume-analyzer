@@ -190,9 +190,17 @@ Keep it short, concrete and encouraging."""
     response = client.models.generate_content(model=MODEL, contents=prompt)
     return response.text
 
+
 def load_demo():
     st.session_state["jd_input"] = DEMO_JD
     st.session_state["use_demo"] = True
+
+
+def exit_demo():
+    st.session_state["use_demo"] = False
+    st.session_state["jd_input"] = ""
+    for key in ("result", "ai", "plan"):
+        st.session_state.pop(key, None)
 
 
 # ---------- UI ----------
@@ -208,6 +216,7 @@ with left:
     st.button("🎯 Try demo (sample resume + job)", on_click=load_demo)
     if st.session_state.get("use_demo") and not pdf:
         st.info("Demo mode: using a sample resume. Upload your own PDF to analyze yours.")
+        st.button("Exit demo mode", on_click= exit_demo)
 with right:
     jd = st.text_area("2. Paste the job description", height=200, key="jd_input")
 
