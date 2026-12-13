@@ -203,10 +203,11 @@ Keep it short, concrete and encouraging."""
     response = client.models.generate_content(model=MODEL, contents=prompt)
     return response.text
 
-
 def load_demo():
     st.session_state["jd_input"] = DEMO_JD
     st.session_state["use_demo"] = True
+    for key in ("result", "ai", "plan"):
+        st.session_state.pop(key, None)
 
 
 def exit_demo():
