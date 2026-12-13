@@ -11,22 +11,29 @@ MODEL = "gemini-3.5-flash"  # jo naam tere liye chal raha hai wahi rakh
 st.set_page_config(page_title="AI Resume Analyzer", page_icon="📄", layout="wide")
 
 st.markdown("""
+text; background-clip: text; -webkit-text-fill-color: transparent !important; color: transparent;}
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+html, body, [class*="css"] {font-family: 'Inter', sans-serif;}
+.stApp {background: linear-gradient(180deg,#F5F3FF 0%,#FFFFFF 45%);}
 .block-container {padding-top: 2rem; max-width: 1100px;}
-.hero {background: linear-gradient(135deg,#6C63FF,#8E7BFF); padding: 28px;
-       border-radius: 16px; color: white; margin-bottom: 24px;}
-.hero h1 {margin: 0; color: white;}
-.hero p {margin: 6px 0 0 0; opacity: 0.9;}
-.chip {display: inline-block; padding: 4px 12px; margin: 3px;
-       border-radius: 999px; font-size: 0.85rem;}
+.hero {background: radial-gradient(circle at 12% 18%, rgba(215,190,255,0.25) 0%, transparent 38%), radial-gradient(circle at 88% 82%, rgba(255,140,220,0.38) 0%, transparent 42%), linear-gradient(135deg,#2E1A8F 0%,#6A3FD8 50%,#B06AE8 100%); padding: 32px; border-radius: 20px; color: white; margin-bottom: 28px; box-shadow: 0 12px 40px rgba(138,92,246,0.45), inset 0 0 60px rgba(255,255,255,0.10);}
+.hero h1 {margin: 0; color: white; font-weight: 700;}
+.hero p {margin: 8px 0 0 0; opacity: 0.92; font-size: 1.05rem;}
+.chip {display: inline-block; padding: 5px 14px; margin: 3px; border-radius: 999px; font-size: 0.85rem; font-weight: 500;}
 .ok {background: #DCFCE7; color: #166534;}
 .bad {background: #FEE2E2; color: #991B1B;}
-.stButton > button {border-radius: 10px; font-weight: 600;}
-div[data-testid="stMetric"] {background: #F5F3FF; border-radius: 12px; padding: 12px 16px;}
+[data-testid="stFileUploaderDropzone"] {border: 2px dashed #8E7BFF; border-radius: 16px; background: #FFFFFF;}
+textarea {border-radius: 12px !important;}
+.stButton > button {border-radius: 12px; font-weight: 600; padding: 0.5rem 1.4rem; transition: all 0.2s;}
+.stButton > button:hover {transform: translateY(-1px); box-shadow: 0 6px 16px rgba(108,99,255,0.3);}
+.stButton > button[kind="primary"], button[data-testid="stBaseButton-primary"] {background: linear-gradient(135deg,#6C63FF,#8E7BFF); border: none; color: white;}
+div[data-testid="stMetric"] {background: #FFFFFF; border: 1px solid #E9E5FF; border-radius: 14px; padding: 14px 18px; box-shadow: 0 4px 14px rgba(108,99,255,0.08);}
 .steps {display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap;}
-.step {flex: 1; min-width: 200px; background: #F5F3FF; border-radius: 14px; padding: 18px;}
-.step span {display: inline-block;  margin-right: 8px; background: #6C63FF; color: white; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; margin-bottom: 8px; font-weight: 700;}
-.step p {margin: 4px 0 0 0; color: #4B5563; font-size: 0.9rem;}
+.step {flex: 1; min-width: 200px; background: #FFFFFF; border: 1px solid #E9E5FF; border-radius: 16px; padding: 20px; box-shadow: 0 4px 14px rgba(108,99,255,0.08);}
+.step span {display: inline-block; margin-right: 8px; background: #6C63FF; color: white; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; font-weight: 700;}
+.step p {margin: 6px 0 0 0; color: #4B5563; font-size: 0.9rem;}
+.hero h1 .glow {color: #FFFFFF; -webkit-text-fill-color: #FFFFFF !important; background: none; text-shadow: 0 0 18px rgba(255,255,255,0.55);}
 </style>
 """, unsafe_allow_html=True)
 
@@ -211,8 +218,8 @@ def exit_demo():
 
 # ---------- UI ----------
 st.markdown(
-    '<div class="hero"><h1>📄 AI Resume Analyzer</h1>'
-    '<p>Match your resume to any internship in seconds.</p></div>',
+    '<div class="hero"><h1>📄 <span class="glow">AI Resume Analyzer</span></h1>'
+    '<p> Know your fit before you apply </p></div>',
     unsafe_allow_html=True,
 )
 
