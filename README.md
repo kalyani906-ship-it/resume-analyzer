@@ -4,6 +4,12 @@ A web app that compares a resume with an internship job description and shows ho
 
 **Live demo:** https://skillgap-scout.streamlit.app
 
+## Screenshots
+
+![Home screen](screenshots/home.png)
+
+![Result screen](screenshots/result.png)
+
 ## Features
 
 | Feature | How it works |
